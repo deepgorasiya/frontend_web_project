@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ember & Oak — Fine Dining Restaurant</title>
+
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --ember:    #C8622A;
+      --ember-lt: #E8845A;
+      --oak:      #1A1208;
+      --cream:    #FAF6EF;
+      --sand:     #E8DDD0;
+      --muted:    #8A7B6E;
+      --white:    #FFFFFF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--oak);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, h5 { font-family: 'Playfair Display', serif; }
+
+    /* ─── NAVBAR ──────────────────────────────────────────── */
+    .navbar {
+      background: rgba(26,18,8,0.96);
+      backdrop-filter: blur(12px);
+      padding: 1rem 2rem;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      transition: background 0.3s;
+    }
+    .navbar-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--cream) !important;
+      letter-spacing: -0.5px;
+    }
+    .navbar-brand span { color: var(--ember); }
+    .navbar-toggler { border: none; }
+    .navbar-toggler-icon { filter: invert(1); }
+    .nav-link {
+      color: var(--sand) !important;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 500;
+      padding: 0.4rem 1rem !important;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: var(--ember) !important; }
+    .nav-cta {
+      background: var(--ember);
+      color: var(--white) !important;
+      border-radius: 2px;
+      padding: 0.4rem 1.2rem !important;
+    }
+    .nav-cta:hover { background: var(--ember-lt); color: var(--white) !important; }
+
+    /* ─── HERO / CAROUSEL ─────────────────────────────────── */
+    #heroCarousel { margin-top: 72px; }
+    .hero-slide {
+      position: relative;
+      height: 92vh;
+      min-height: 560px;
+      overflow: hidden;
+    }
+    .hero-slide img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: brightness(0.45);
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 4rem clamp(1.5rem, 8vw, 8rem);
+    }
+    .hero-tag {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--ember-lt);
+      margin-bottom: 1rem;
+    }
+    .hero-title {
+      font-size: clamp(2.6rem, 6vw, 5.5rem);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.1;
+      max-width: 700px;
+    }
+    .hero-subtitle {
+      color: var(--sand);
+      font-size: 1.05rem;
+      margin-top: 1.2rem;
+      max-width: 480px;
+      line-height: 1.7;
+    }
+    .hero-actions { margin-top: 2.2rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-ember {
+      background: var(--ember);
+      color: var(--white);
+      border: none;
+      padding: 0.8rem 2rem;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 2px;
+      transition: background 0.25s, transform 0.2s;
+      cursor: pointer;
+    }
+    .btn-ember:hover { background: var(--ember-lt); transform: translateY(-2px); color: var(--white); }
+    .btn-outline-cream {
+      background: transparent;
+      color: var(--cream);
+      border: 1.5px solid rgba(250,246,239,0.5);
+      padding: 0.8rem 2rem;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 2px;
+      transition: border-color 0.25s, color 0.25s;
+      cursor: pointer;
+    }
+    .btn-outline-cream:hover { border-color: var(--cream); color: var(--white); }
+    .carousel-indicators [data-bs-target] {
+      width: 28px; height: 3px; border-radius: 0;
+      background: rgba(255,255,255,0.4);
+    }
+    .carousel-indicators .active { background: var(--ember); }
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon { display: none; }
+
+    /* ─── SECTION CHROME ──────────────────────────────────── */
+    .section-tag {
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--ember);
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.15;
+    }
+    .divider {
+      width: 48px; height: 3px;
+      background: var(--ember);
+      margin: 1.2rem 0 1.6rem;
+    }
+    .divider-center { margin-left: auto; margin-right: auto; }
+
+    /* ─── ABOUT / HEADER ──────────────────────────────────── */
+    #about { background: var(--oak); padding: 6rem 0; }
+    #about .section-title { color: var(--cream); }
+    #about p { color: var(--sand); line-height: 1.85; }
+    .about-stat {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.2rem;
+      font-weight: 900;
+      color: var(--ember);
+      line-height: 1;
+    }
+    .about-stat-label { color: var(--muted); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; margin-top: 0.3rem; }
+    .about-img {
+      width: 100%; height: 420px;
+      object-fit: cover;
+      border-radius: 2px;
+    }
+
+    /* ─── MENU CARDS ──────────────────────────────────────── */
+    #menu { padding: 6rem 0; background: var(--cream); }
+    .menu-card {
+      background: var(--white);
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 2px 20px rgba(26,18,8,0.07);
+      transition: transform 0.3s, box-shadow 0.3s;
+      height: 100%;
+    }
+    .menu-card:hover { transform: translateY(-6px); box-shadow: 0 12px 36px rgba(26,18,8,0.13); }
+    .menu-card-img {
+      width: 100%; height: 220px;
+      object-fit: cover;
+      transition: transform 0.5s;
+    }
+    .menu-card:hover .menu-card-img { transform: scale(1.04); }
+    .menu-card-img-wrap { overflow: hidden; }
+    .menu-card-body { padding: 1.4rem 1.6rem 1.8rem; }
+    .menu-card-tag {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ember);
+      margin-bottom: 0.4rem;
+    }
+    .menu-card-name { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .menu-card-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.65; margin-bottom: 1.2rem; }
+    .menu-card-footer { display: flex; align-items: center; justify-content: space-between; }
+    .menu-price { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 900; color: var(--ember); }
+    .btn-sm-ember {
+      background: var(--oak);
+      color: var(--cream);
+      border: none;
+      padding: 0.45rem 1.1rem;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-sm-ember:hover { background: var(--ember); color: var(--white); }
+
+    /* ─── SERVICES ────────────────────────────────────────── */
+    #services { background: var(--sand); padding: 6rem 0; }
+    .service-card {
+      background: var(--white);
+      padding: 2.4rem 2rem;
+      border-radius: 2px;
+      box-shadow: 0 2px 12px rgba(26,18,8,0.06);
+      transition: transform 0.3s;
+      height: 100%;
+    }
+    .service-card:hover { transform: translateY(-4px); }
+    .service-icon {
+      font-size: 2.4rem;
+      color: var(--ember);
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+    .service-card h5 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .service-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+
+    /* ─── GALLERY ─────────────────────────────────────────── */
+    #gallery { padding: 6rem 0; background: var(--cream); }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 768px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .gallery-grid { grid-template-columns: 1fr; } }
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 2px;
+      aspect-ratio: 4/3;
+      cursor: pointer;
+    }
+    .gallery-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s;
+    }
+    .gallery-item:hover img { transform: scale(1.08); }
+    .gallery-item::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(26,18,8,0.6) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.35s;
+    }
+    .gallery-item:hover::after { opacity: 1; }
+    .gallery-item .gallery-zoom {
+      position: absolute;
+      bottom: 1rem; left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      color: var(--white);
+      font-size: 1.5rem;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.35s, transform 0.35s;
+    }
+    .gallery-item:hover .gallery-zoom { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ─── REVIEWS ─────────────────────────────────────────── */
+    #reviews { background: var(--oak); padding: 6rem 0; }
+    #reviews .section-title { color: var(--cream); }
+    .review-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 2px;
+      padding: 2rem;
+      height: 100%;
+      transition: border-color 0.3s;
+    }
+    .review-card:hover { border-color: var(--ember); }
+    .stars { color: hsl(37, 91%, 55%); font-size: 0.85rem; margin-bottom: 1rem; letter-spacing: 2px; }
+    .review-text { color: var(--sand); font-size: 0.92rem; line-height: 1.8; font-style: italic; margin-bottom: 1.4rem; }
+    .reviewer { display: flex; align-items: center; gap: 0.9rem; }
+    .reviewer img {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--ember);
+    }
+    .reviewer-name { font-family: 'Playfair Display', serif; color: var(--cream); font-size: 0.95rem; font-weight: 700; }
+    .reviewer-role { font-size: 0.72rem; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; }
+
+    /* ─── CONTACT FORM ────────────────────────────────────── */
+    #contact { padding: 6rem 0; background: var(--cream); }
+    .contact-wrap {                
+      background: var(--white);
+      border-radius: 2px;
+      box-shadow: 0 4px 40px rgba(26,18,8,0.08);
+      overflow: hidden;
+    }
+    .contact-info { background: var(--oak); padding: 3rem; height: 100%; }
+    .contact-info h4 { color: var(--cream); font-size: 1.6rem; margin-bottom: 1rem; }
+    .contact-info p { color: var(--sand); font-size: 0.9rem; line-height: 1.8; }
+    .contact-detail { display: flex; align-items: flex-start; gap: 0.9rem; margin-top: 1.6rem; color: var(--sand); font-size: 0.88rem; }
+    .contact-detail i { color: var(--ember); font-size: 1.1rem; margin-top: 2px; flex-shrink: 0; }
+    .contact-form-area { padding: 3rem; }
+    .form-label { font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+    .form-control {
+      border: 1.5px solid var(--sand);
+      border-radius: 2px;
+      padding: 0.7rem 1rem;
+      font-size: 0.9rem;
+      color: var(--oak);
+      background: var(--cream);
+      transition: border-color 0.2s;
+    }
+    .form-control:focus { border-color: var(--ember); box-shadow: none; background: var(--cream); }
+
+    /* ─── FOOTER ──────────────────────────────────────────── */
+    footer { background: #110D06; padding: 4rem 0 2rem; }
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--cream);
+    }
+    .footer-brand span { color: var(--ember); }
+    .footer-tagline { color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; }
+    .footer-heading { font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase; color: var(--ember); margin-bottom: 1rem; }
+    footer ul { list-style: none; padding: 0; }
+    footer ul li { margin-bottom: 0.55rem; }
+    footer ul li a { color: var(--muted); font-size: 0.88rem; text-decoration: none; transition: color 0.2s; }
+    footer ul li a:hover { color: var(--cream); }
+    .social-links { display: flex; gap: 0.7rem; margin-top: 1rem; }
+    .social-links a {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 2px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .social-links a:hover { border-color: var(--ember); color: var(--ember); }
+    .footer-divider { border-color: rgba(255,255,255,0.06); margin: 2rem 0 1.5rem; }
+    .footer-copy { color: var(--muted); font-size: 0.8rem; }
+
+    /* ─── MODAL ───────────────────────────────────────────── */
+    .modal-content { border-radius: 2px; border: none; }
+    .modal-header { background: var(--oak); padding: 1.5rem 2rem; border: none; }
+    .modal-title { font-family: 'Playfair Display', serif; color: var(--cream); font-size: 1.4rem; }
+    .modal-header .btn-close { filter: invert(1); opacity: 0.6; }
+    .modal-body { padding: 2rem; background: var(--cream); }
+    .modal-footer { background: var(--cream); border-top: 1px solid var(--sand); padding: 1rem 2rem; }
+
+    /* ─── SCROLL ANIMATIONS ───────────────────────────────── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: none; }
+
+    /* ─── RESPONSIVE TWEAKS ───────────────────────────────── */
+    @media (max-width: 768px) {
+      .hero-title { font-size: 2.2rem; }
+      .contact-info { padding: 2rem; }
+      .contact-form-area { padding: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="#home">Ember <span>&</span> Oak</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="navMenu">
+      <ul class="navbar-nav align-items-lg-center gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="#menu">Menu</a></li>
+        <li class="nav-item"><a class="nav-link" href="#gallery">Gallery</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        <li class="nav-item ms-lg-3">
+          <a class="nav-link nav-cta" href="#" data-bs-toggle="modal" data-bs-target="#orderModal">Reserve a Table</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HERO CAROUSEL (Task 4 + Task 14)
+════════════════════════════════════════════════════════════ -->
+<section id="home">
+  <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4500">
+    <div class="carousel-indicators">
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+    </div>
+    <div class="carousel-inner">
+      
+      <!-- Slide 1 -->
+      <div class="carousel-item active">
+        <div class="hero-slide">
+          <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1600&q=80" alt="Fine dining plate">
+          <div class="hero-overlay">
+            <span class="hero-tag">Est. 2009 · Ahmedabad</span>
+            <h1 class="hero-title">Where Fire Meets Flavour</h1>
+            <p class="hero-subtitle">Wood-fired cuisine crafted from seasonal produce and time-honoured techniques.</p>
+            <div class="hero-actions">
+              <button class="btn-ember" data-bs-toggle="modal" data-bs-target="#orderModal">Order Now</button>
+              <a href="#menu" class="btn-outline-cream">Explore Menu</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2 -->
+      <div class="carousel-item">
+        <div class="hero-slide">
+          <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&q=80" alt="Gourmet dish">
+          <div class="hero-overlay">
+            <span class="hero-tag">Chef's Special</span>
+            <h1 class="hero-title">Crafted for Every Occasion</h1>
+            <p class="hero-subtitle">From intimate dinners to grand celebrations — we set the perfect table.</p>
+            <div class="hero-actions">
+              <button class="btn-ember" data-bs-toggle="modal" data-bs-target="#orderModal">Reserve a Table</button>
+              <a href="#about" class="btn-outline-cream">Our Story</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3 -->
+      <div class="carousel-item">
+        <div class="hero-slide">
+          <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600&q=80" alt="Restaurant interior">
+          <div class="hero-overlay">
+            <span class="hero-tag">Ambience & Soul</span>
+            <h1 class="hero-title">An Atmosphere Like No Other</h1>
+            <p class="hero-subtitle">Warm oak interiors, glowing embers, and a menu that tells a story.</p>
+            <div class="hero-actions">
+              <button class="btn-ember" data-bs-toggle="modal" data-bs-target="#orderModal">Book a Visit</button>
+              <a href="#gallery" class="btn-outline-cream">See Gallery</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ABOUT (Task 2 — Header / Tagline)
+════════════════════════════════════════════════════════════ -->
+<section id="about">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 fade-up">
+        <span class="section-tag">Our Story</span>
+        <h2 class="section-title text-white">A Labour of Love, Served on a Plate</h2>
+        <div class="divider"></div>
+        <p>Ember & Oak was born in 2009 from a single obsession: what happens when honest ingredients meet live fire? Our chefs source only from local farms and artisan producers, honouring the natural rhythms of the seasons.</p>
+        <p class="mt-3">Every dish is a conversation between the land and the flame — unhurried, intentional, unforgettable.</p>
+        <div class="row g-4 mt-2">
+          <div class="col-4">
+            <div class="about-stat">15+</div>
+            <div class="about-stat-label">Years of craft</div>
+          </div>
+          <div class="col-4">
+            <div class="about-stat">42</div>
+            <div class="about-stat-label">Menu items</div>
+          </div>
+          <div class="col-4">
+            <div class="about-stat">4.9★</div>
+            <div class="about-stat-label">Guest rating</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 fade-up">
+        <img src="https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=900&q=80" alt="Restaurant kitchen" class="about-img">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MENU CARDS (Task 5 + Task 6)
+════════════════════════════════════════════════════════════ -->
+<section id="menu">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <span class="section-tag">Curated Selection</span>
+      <h2 class="section-title">Our Signature Dishes</h2>
+      <div class="divider divider-center"></div>
+      <p class="text-muted" style="max-width:520px;margin:auto;font-size:.93rem;">Seasonal ingredients. Live fire. Plates crafted to linger in memory.</p>
+    </div>
+    <!-- Grid: 3 cols desktop, 2 tablet, 1 mobile -->
+    <div class="row g-4">
+      <!-- Card 1 -->
+      <div class="col-12 col-md-6 col-lg-4 fade-up">
+        <div class="menu-card">
+          <div class="menu-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=75" alt="Seared Duck" class="menu-card-img">
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-tag">Chef's Special</div>
+            <div class="menu-card-name">Ember-Seared Duck Breast</div>
+            <div class="menu-card-desc">Magret duck, cherry-port reduction, roasted root vegetables, thyme jus.</div>
+            <div class="menu-card-footer">
+              <span class="menu-price">₹1,450</span>
+              <button class="btn-sm-ember" data-bs-toggle="modal" data-bs-target="#orderModal">Order</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Card 2 -->
+      <div class="col-12 col-md-6 col-lg-4 fade-up">
+        <div class="menu-card">
+          <div class="menu-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=600&q=75" alt="Pasta" class="menu-card-img">
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-tag">Pasta</div>
+            <div class="menu-card-name">Truffle Pappardelle</div>
+            <div class="menu-card-desc">Hand-rolled pasta, black truffle, aged Parmesan, wild mushroom ragù.</div>
+            <div class="menu-card-footer">
+              <span class="menu-price">₹980</span>
+              <button class="btn-sm-ember" data-bs-toggle="modal" data-bs-target="#orderModal">Order</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Card 3 -->
+      <div class="col-12 col-md-6 col-lg-4 fade-up">
+        <div class="menu-card">
+          <div class="menu-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=75" alt="Pizza" class="menu-card-img">
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-tag">Wood-Fired</div>
+            <div class="menu-card-name">Oak-Fired Margherita</div>
+            <div class="menu-card-desc">San Marzano tomato, buffalo mozzarella, fresh basil, extra virgin olive oil.</div>
+            <div class="menu-card-footer">
+              <span class="menu-price">₹680</span>
+              <button class="btn-sm-ember" data-bs-toggle="modal" data-bs-target="#orderModal">Order</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Card 4 -->
+      <div class="col-12 col-md-6 col-lg-4 fade-up">
+        <div class="menu-card">
+          <div class="menu-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=75" alt="Salmon" class="menu-card-img">
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-tag">Seafood</div>
+            <div class="menu-card-name">Cedar-Plank Salmon</div>
+            <div class="menu-card-desc">Atlantic salmon, dill crème fraîche, pickled cucumber, lemon caper butter.</div>
+            <div class="menu-card-footer">
+              <span class="menu-price">₹1,250</span>
+              <button class="btn-sm-ember" data-bs-toggle="modal" data-bs-target="#orderModal">Order</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Card 5 -->
+      <div class="col-12 col-md-6 col-lg-4 fade-up">
+        <div class="menu-card">
+          <div class="menu-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&q=75" alt="Bowl" class="menu-card-img">
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-tag">Vegetarian</div>
+            <div class="menu-card-name">Charred Harvest Bowl</div>
+            <div class="menu-card-desc">Flame-roasted vegetables, farro, tahini, pomegranate, toasted seeds.</div>
+            <div class="menu-card-footer">
+              <span class="menu-price">₹720</span>
+              <button class="btn-sm-ember" data-bs-toggle="modal" data-bs-target="#orderModal">Order</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Card 6 -->
+      <div class="col-12 col-md-6 col-lg-4 fade-up">
+        <div class="menu-card">
+          <div class="menu-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=600&q=75" alt="Dessert" class="menu-card-img">
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-tag">Dessert</div>
+            <div class="menu-card-name">Burnt Caramel Tart</div>
+            <div class="menu-card-desc">Dark caramel custard, fleur de sel, vanilla Chantilly, hazelnut praline.</div>
+            <div class="menu-card-footer">
+              <span class="menu-price">₹420</span>
+              <button class="btn-sm-ember" data-bs-toggle="modal" data-bs-target="#orderModal">Order</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /row -->
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SERVICES (Task 7)
+════════════════════════════════════════════════════════════ -->
+<section id="services">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <span class="section-tag">What We Offer</span>
+      <h2 class="section-title">Restaurant Services</h2>
+      <div class="divider divider-center"></div>
+    </div>
+    <div class="row g-4">
+      <div class="col-12 col-sm-6 col-lg-3 fade-up">
+        <div class="service-card">
+          <i class="bi bi-bicycle service-icon"></i>
+          <h5>Fast Delivery</h5>
+          <p>Hot, fresh, and at your door within 30 minutes. We partner with express riders across the city.</p>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3 fade-up">
+        <div class="service-card">
+          <i class="bi bi-calendar-check service-icon"></i>
+          <h5>Online Booking</h5>
+          <p>Reserve your table in seconds. Choose your date, time, and seating preference — all online.</p>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3 fade-up">
+        <div class="service-card">
+          <i class="bi bi-people service-icon"></i>
+          <h5>Private Catering</h5>
+          <p>We bring Ember & Oak to you. Corporate events, weddings, birthdays — bespoke menus for any occasion.</p>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3 fade-up">
+        <div class="service-card">
+          <i class="bi bi-lightning-charge service-icon"></i>
+          <h5>Fast Service</h5>
+          <p>Our kitchen runs on precision. No long waits — every dish timed to arrive at its absolute peak.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     GALLERY (Task 8)
+════════════════════════════════════════════════════════════ -->
+<section id="gallery">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <span class="section-tag">Behind the Scenes</span>
+      <h2 class="section-title">A Glimpse of Our World</h2>
+      <div class="divider divider-center"></div>
+    </div>
+    <div class="gallery-grid fade-up">
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=700&q=75" alt="Fine dining">
+        <i class="bi bi-zoom-in gallery-zoom"></i>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=700&q=75" alt="Restaurant interior">
+        <i class="bi bi-zoom-in gallery-zoom"></i>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=700&q=75" alt="Gourmet food">
+        <i class="bi bi-zoom-in gallery-zoom"></i>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=700&q=75" alt="Kitchen">
+        <i class="bi bi-zoom-in gallery-zoom"></i>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=700&q=75" alt="Pizza">
+        <i class="bi bi-zoom-in gallery-zoom"></i>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=700&q=75" alt="Dessert">
+        <i class="bi bi-zoom-in gallery-zoom"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     REVIEWS (Task 9)
+════════════════════════════════════════════════════════════ -->
+<section id="reviews">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <span class="section-tag">Guest Voices</span>
+      <h2 class="section-title text-white">What Our Guests Say</h2>
+      <div class="divider divider-center"></div>
+    </div>
+    <div class="row g-4">
+      <div class="col-12 col-md-4 fade-up">
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p class="review-text">"The duck breast was the single finest thing I've eaten in Ahmedabad. The ember char is real — you can taste the fire. We'll be back every anniversary."</p>
+          <div class="reviewer">
+            <img src="https://i.pravatar.cc/150?img=47" alt="Priya Sharma">
+            <div>
+              <div class="reviewer-name">Priya Sharma</div>
+              <div class="reviewer-role">Food Writer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4 fade-up">
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p class="review-text">"We booked the private catering for 80 guests. Flawless. Every dish arrived hot, plated beautifully, and the team was invisible in the best possible way."</p>
+          <div class="reviewer">
+            <img src="https://i.pravatar.cc/150?img=12" alt="Arjun Mehta">
+            <div>
+              <div class="reviewer-name">Arjun Mehta</div>
+              <div class="reviewer-role">Event Director</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4 fade-up">
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p class="review-text">"Truffle Pappardelle changed my idea of what pasta could be. Unpretentious but deeply sophisticated. A restaurant that actually earns its reputation."</p>
+          <div class="reviewer">
+            <img src="https://i.pravatar.cc/150?img=32" alt="Naina Patel">
+            <div>
+              <div class="reviewer-name">Naina Patel</div>
+              <div class="reviewer-role">Chef & Author</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CONTACT FORM (Task 10)
+════════════════════════════════════════════════════════════ -->
+<section id="contact">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <span class="section-tag">Get in Touch</span>
+      <h2 class="section-title">Reservations & Enquiries</h2>
+      <div class="divider divider-center"></div>
+    </div>
+    <div class="contact-wrap row g-0 fade-up">
+      <!-- Info panel -->
+      <div class="col-lg-4">
+        <div class="contact-info">
+          <h4>Visit Us</h4>
+          <p>We'd love to host you. Reach out for reservations, private dining, or just to say hello.</p>
+          <div class="contact-detail">
+            <i class="bi bi-geo-alt-fill"></i>
+            <span>12, Riverfront West, Ellisbridge, Ahmedabad — 380 006</span>
+          </div>
+          <div class="contact-detail">
+            <i class="bi bi-telephone-fill"></i>
+            <span>+91 79 2640 8888</span>
+          </div>
+          <div class="contact-detail">
+            <i class="bi bi-envelope-fill"></i>
+            <span>hello@emberandoak.in</span>
+          </div>
+          <div class="contact-detail">
+            <i class="bi bi-clock-fill"></i>
+            <span>Mon–Sun · 12 noon – 11 pm</span>
+          </div>
+        </div>
+      </div>
+      <!-- Form -->
+      <div class="col-lg-8">
+        <div class="contact-form-area">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Your Name</label>
+              <input type="text" class="form-control" placeholder="e.g. Priya Sharma">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" placeholder="you@example.com">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone Number</label>
+              <input type="tel" class="form-control" placeholder="+91 98765 43210">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Number of Guests</label>
+              <select class="form-control">
+                <option>1–2 guests</option>
+                <option>3–4 guests</option>
+                <option>5–8 guests</option>
+                <option>9+ guests</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Message</label>
+              <textarea class="form-control" rows="4" placeholder="Tell us about your occasion, dietary requirements, or any special requests…"></textarea>
+            </div>
+            <div class="col-12 mt-2">
+              <button class="btn-ember" onclick="alert('Thank you! We will be in touch shortly.')">Send Message</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER (Task 11)
+════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4">
+        <div class="footer-brand">Ember <span>&</span> Oak</div>
+        <div class="footer-tagline">Where fire meets flavour — since 2009.</div>
+        <div class="social-links">
+          <a href="#"><i class="bi bi-instagram"></i></a>
+          <a href="#"><i class="bi bi-facebook"></i></a>
+          <a href="#"><i class="bi bi-twitter-x"></i></a>
+          <a href="#"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <div class="footer-heading">Navigate</div>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <div class="footer-heading">Services</div>
+        <ul>
+          <li><a href="#">Delivery</a></li>
+          <li><a href="#">Online Booking</a></li>
+          <li><a href="#">Catering</a></li>
+          <li><a href="#">Private Dining</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <div class="footer-heading">Find Us</div>
+        <p style="color:var(--muted);font-size:.88rem;line-height:1.8;">
+          12, Riverfront West<br>
+          Ellisbridge, Ahmedabad — 380 006<br>
+          Gujarat, India<br><br>
+          <i class="bi bi-telephone" style="color:var(--ember)"></i> &nbsp;+91 79 2640 8888<br>
+          <i class="bi bi-envelope" style="color:var(--ember)"></i> &nbsp;hello@emberandoak.in
+        </p>
+      </div>
+    </div>
+    <hr class="footer-divider">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div class="footer-copy">© 2026 Ember & Oak. All rights reserved.</div>
+      <div class="footer-copy">Crafted with passion in Ahmedabad</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL — ORDER NOW (Task 13)
+════════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="orderModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Reserve a Table / Order Now</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" placeholder="Your name">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone Number</label>
+            <input type="tel" class="form-control" placeholder="+91 …">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Date</label>
+            <input type="date" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Time</label>
+            <input type="time" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Guests</label>
+            <select class="form-control">
+              <option>1–2</option><option>3–4</option><option>5–8</option><option>9+</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Occasion</label>
+            <select class="form-control">
+              <option>Dinner</option><option>Lunch</option><option>Birthday</option><option>Anniversary</option><option>Corporate</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Special Requests</label>
+            <textarea class="form-control" rows="3" placeholder="Dietary requirements, seating preferences, allergies…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline-cream" style="color:var(--oak);border-color:var(--sand)" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-ember" onclick="alert('Reservation confirmed! See you soon.'); bootstrap.Modal.getInstance(document.getElementById('orderModal')).hide();">Confirm Reservation</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // Scroll-triggered fade-up animation
+  const fadeEls = document.querySelectorAll('.fade-up');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  fadeEls.forEach(el => observer.observe(el));
+
+  // Navbar background on scroll
+  window.addEventListener('scroll', () => {
+    document.querySelector('.navbar').style.background =
+      window.scrollY > 40 ? 'rgba(26,18,8,1)' : 'rgba(26,18,8,0.96)';
+  });
+</script>
+</body>
+</html>

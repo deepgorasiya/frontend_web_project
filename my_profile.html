@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile card mini project</title>
+    <style>
+        *{
+            box-sizing: border-box;
+            margin: 0px;
+            padding: 0px;
+        }
+
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f4f4;
+            padding: 0px;
+            margin: 0px;
+
+        }
+
+        header{
+            position: sticky;
+            top: 0;
+            height: 100px;
+            background: linear-gradient(#0077b6,#00b4d8);
+            font-family: sans-serif ;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid #023e8a;
+            z-index: 100;
+            text-shadow: 1px 1px 3px rgb(250, 237, 237);
+        }
+        .profile_card{
+            width: 300px;
+            min-height: 380px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 60px auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-img{
+            display: block;
+            margin: 0 auto 15px auto;
+            border-radius: 50%;
+            border: 3px solid #0077b6;
+            width: 120px;
+            height: 120px;
+        }
+
+        .name{
+            text-align: center;
+            color: #023e8a;
+            margin-bottom: 10px;
+        }
+
+        .bio{
+            text-align: center;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 20px;
+            padding: 0 10px;
+            overflow: hidden;
+        }
+
+        .start{
+            text-align: center;
+        }
+
+        
+        .stat{
+            display: inline-block;
+            width: 80px;
+            margin: 5px;
+            padding: 10px;
+            background: #cacaca;
+            border-radius: 5px;
+        }
+
+        .stat h3{
+            color: #0077b6;
+            margin-bottom: 5px;
+        }
+
+        .contect_btn{
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #00b4d8;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+            text-transform: capitalize;
+        }
+        .contect_btn:hover{
+            background: #023e8a;
+        }
+
+        
+    </style>
+</head>
+<body>
+    <header>
+        <h1>My Profile</h1>
+    </header>
+
+    <section class="profile_card">
+        
+        <img src="C:\Users\acer\Desktop\Profile\IMG_20260414_194422.png" height="200px" alt="profile pic" class="profile-img">
+
+        <h2 class="name">Deep Gorasiya</h2>
+
+        <p class="bio">fornt-end Devloper with 2 Year experince .
+        Now working as a freelance developer.</p>
+
+        <div class="start">
+            <div class="stat"><h3>10+</h3><p>projects</p></div>
+
+            <div class="stat"><h3>4+</h3><p>Clients</p></div>
+
+            <div class="stat"><h3>5+</h3><p>Awards</p></div>
+        </div>
+    </section>
+
+    <button class="contect_btn">Contect Me</button>
+</body>
+</html>
